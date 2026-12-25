@@ -2,8 +2,8 @@
 
 The runner serves the existing cA2A SDK loopback adapter with the official TCK's
 scenario executor for ordinary messages. Protected messages retain the existing
-cA2A executor. Both modes are cA2A-aware: `baseline` only removes the extension
-advertisement. This isolates advertisement compatibility; it is not a comparison
+cA2A executor. Both modes are cA2A-aware, and both enable streaming for the pinned scenario executor.
+The differential between the two modes is only the extension advertisement. This isolates advertisement compatibility; it is not a comparison
 against a separate, unmodified SDK server or a protected-path TCK certification.
 
 Test dependencies and upstream scenario code are isolated from runtime packages.
@@ -25,8 +25,12 @@ PYTHONPATH=src ../ca2a-tck-sut/bin/python -m pytest tests/unit/test_a2a_sdk_brid
 Output directories must be new. Each run retains logs, JUnit, HTML, compatibility
 report, dependency/source identifiers, timeout status and protected-handler count.
 The comparison rejects unsuccessful runs, changed test identities/outcomes and
-mismatched provenance. Skips remain skips. Inherited proxies are cleared only for
-the local TCK child. Timeout cleanup terminates its process group.
+mismatched provenance, modified tracked cA2A source, and any protected-handler
+count other than integer zero on either side. The counter measures successful
+protected `_lookup()` invocations after authentication and payload checks; it
+does not count early protected-path refusals or prove that path was never entered.
+Skips remain skips. The TCK checkout must have no tracked or untracked changes.
+Inherited proxies and `PYTEST_*` settings are cleared for the local TCK child. Timeout cleanup terminates its process group.
 
 ## Observed result
 
@@ -49,6 +53,19 @@ fixture coverage gaps; this change makes no production compatibility fix.
 This does not cover HTTP+JSON, gRPC, SHOULD/MAY, real hardware attestation,
 independent Go/JavaScript SDKs or cross-language cryptographic interoperability.
 The existing signed loopback tests are separate evidence, not TCK coverage.
+
+The table above is historical evidence at
+`806d1147c0bc834ee8aabb698b341c926cd8531e`, not a result for the current
+environment. The experimental SUT now uses `pyasn1==0.6.5`; #303 did not cover
+this installation path. The [dependency triage](dependency-triage.md) records
+four further security pin updates. Other pins, including `cedarpy` and action
+SHAs, are unchanged. These pins are not claims to track the latest versions.
+
+The workflow checks installed dependency consistency and runs `pip-audit` on
+the SUT environment before executing the experiment. An audit failure stops
+the job; no advisory is ignored. This check does not audit the separate upstream
+TCK environment or establish absence of unknown vulnerabilities. The SUT file
+contains version pins, not a hash lock.
 
 ## Protected-path companion tests
 

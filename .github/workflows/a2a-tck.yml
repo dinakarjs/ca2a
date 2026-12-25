@@ -5,6 +5,9 @@ on:
     paths:
       - 'experiments/a2a-tck/**'
       - 'examples/a2a-sdk/**'
+      - 'src/**'
+      - 'requirements/**'
+      - 'pyproject.toml'
       - '.github/workflows/a2a-tck.yml'
 permissions:
   contents: read
@@ -14,7 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Prepare isolated pinned environments
@@ -22,6 +25,8 @@ jobs:
           python -m pip install uv==0.12.23
           uv venv --python 3.12 ../ca2a-tck-sut
           uv pip install --python ../ca2a-tck-sut/bin/python -r experiments/a2a-tck/environment.txt
+          ../ca2a-tck-sut/bin/python -m pip check
+          ../ca2a-tck-sut/bin/python -m pip_audit
           git clone https://github.com/a2aproject/a2a-tck.git ../a2a-tck
           git -C ../a2a-tck checkout 5daf0144b4a4adbdefb62180739b13c5bd7d8196
           cd ../a2a-tck

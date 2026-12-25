@@ -8,7 +8,7 @@
 #     --python-version 3.11 -o requirements/dev.txt
 cryptography>=50.0
 pyyaml>=6.0
-cedarpy==4.12.1
+cedarpy==4.12.2
 agentrust-trace>=0.5
 agent-manifest>=0.11.1
 rfc8785>=0.1
@@ -25,3 +25,6 @@ a2a-sdk[http-server]==1.2.2
 uvicorn==0.54.0
 aiohttp>=3.14.3
 setuptools>=83.0.0
+
+# Security floor for google-auth's transitive ASN.1 dependency (four audit findings).
+pyasn1>=0.6.5
