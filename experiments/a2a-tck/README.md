@@ -66,3 +66,17 @@ the SUT environment before executing the experiment. An audit failure stops
 the job; no advisory is ignored. This check does not audit the separate upstream
 TCK environment or establish absence of unknown vulnerabilities. The SUT file
 contains version pins, not a hash lock.
+
+## Protected-path companion tests
+
+`tests/unit/test_a2a_sdk_loopback.py::test_sdk_protected_boundary_matrix` adds
+a real SDK/HTTP loopback matrix alongside this ordinary-path TCK comparison.
+The accepting case invokes the protected inventory handler once. Independently
+signed expired and revoked credentials, a correctly signed wrong-audience holder
+proof and a changed requested capability each return the expected refusal code
+and leave the protected-handler count at zero. Both requested capabilities are
+allowed by local policy in the altered-request case, isolating holder binding.
+
+These are cA2A-specific software tests, not new official TCK scenarios or hardware
+attestation. They do not take over ACTION-014/015 historical replay work. Run with
+`python -m pytest tests/unit/test_a2a_sdk_loopback.py -q` from this checkout.
